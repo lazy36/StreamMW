@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - StreamMW</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Payment Page Styles */
+        .payment-page {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            min-height: 100vh;
+            padding-top: 140px;
+        }
+        
+        .payment-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .payment-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .payment-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d4ff, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-subtitle {
+            color: #cccccc;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .payment-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+        
+        /* Order Summary */
+        .order-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 160px;
+        }
+        
+        .order-summary h3 {
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 1.1rem;
+        }
+        
+        .item-details h4 {
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+        
+        .item-details p {
+            color: #cccccc;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .item-price {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+        
+        /* Payment Methods */
+        .payment-methods {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .payment-methods h3 {
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+        
+        .payment-method {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .payment-method:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .payment-method.selected {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .payment-method-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.5rem;
+        }
+        
+        .payment-info h4 {
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+        
+        .payment-info p {
+            color: #cccccc;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .payment-radio {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cccccc;
+            border-radius: 50%;
+            background: transparent;
+        }
+        
+        .payment-method.selected .payment-radio {
+            border-color: #00d4ff;
+            background: #00d4ff;
+            position: relative;
+        }
+        
+        .payment-method.selected .payment-radio::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+        }
+        
+        /* Payment Forms */
+        .payment-form {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .payment-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .form-group input::placeholder {
+            color: #cccccc;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        /* Mobile Money Specific */
+        .mobile-money-providers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .provider-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .provider-option:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        
+        .provider-option.selected {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .provider-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #00d4ff);
+            border-radius: 8px;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .provider-name {
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        /* Security Features */
+        .security-info {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .security-info h5 {
+            color: #4caf50;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .security-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .security-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+        
+        .security-feature i {
+            color: #4caf50;
+        }
+        
+        /* Payment Button */
+        .payment-button {
+            width: 100%;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+        
+        .payment-button:hover {
+            background: linear-gradient(135deg, #0099cc, #007acc);
+            transform: translateY(-2px);
+        }
+        
+        .payment-button:active {
+            transform: translateY(0);
+        }
+        
+        .payment-button:disabled {
+            background: #666666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Processing Overlay */
+        .processing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .processing-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+        
+        .processing-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .payment-page { padding-top: 90px; }
+            .payment-layout { grid-template-columns: 1fr; gap: 2rem; }
+            .order-summary { position: static; order: 2; }
+            .payment-methods { order: 1; }
+            .form-row { grid-template-columns: 1fr; }
+            .mobile-money-providers { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (same as main site) -->
+    <header class="professional-header">
+        <div class="header-top">
+            <div class="header-container">
+                <div class="header-logo">
+                    <i class="fas fa-music"></i>
+                    <span class="logo-text">StreamMW</span>
+                </div>
+                <nav class="header-menu">
+                    <ul class="header-nav-list">
+                        <li><a href="index.html" class="header-nav-link">Home</a></li>
+                        <li><a href="stream.html" class="header-nav-link">Stream</a></li>
+                        <li><a href="index.html#buy" class="header-nav-link">Buy</a></li>
+                        <li><a href="index.html#contact" class="header-nav-link">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="payment-page">
+        <div class="payment-container">
+            <!-- Payment Header -->
+            <div class="payment-header">
+                <h1 class="payment-title">Complete Your Purchase</h1>
+                <p class="payment-subtitle">Choose your preferred payment method to complete your order securely</p>
+            </div>
+
+            <div class="payment-layout">
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    <h3>Select Payment Method</h3>
+                    
+                    <!-- Mobile Money -->
+                    <div class="payment-method" data-method="mobile-money">
+                        <div class="payment-method-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="payment-info">
+                                <h4>Mobile Money</h4>
+                                <p>TNM Mpamba, Airtel Money</p>
+                            </div>
+                        </div>
+                        <div class="payment-radio"></div>
+                        
+                        <div class="payment-form" id="mobile-money-form">
+                            <div class="mobile-money-providers">
+                                <div class="provider-option" data-provider="mpamba">
+                                    <div class="provider-logo">MP</div>
+                                    <div class="provider-name">TNM Mpamba</div>
+                                </div>
+                                <div class="provider-option" data-provider="airtel">
+                                    <div class="provider-logo">AM</div>
+                                    <div class="provider-name">Airtel Money</div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="mobile-number">Mobile Number</label>
+                                <input type="tel" id="mobile-number" placeholder="e.g., +265991234567" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="mobile-pin">Mobile Money PIN</label>
+                                <input type="password" id="mobile-pin" placeholder="Enter your PIN" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Transfer -->
+                    <div class="payment-method" data-method="bank-transfer">
+                        <div class="payment-method-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="payment-info">
+                                <h4>Bank Transfer</h4>
+                                <p>Direct bank transfer from any Malawian bank</p>
+                            </div>
+                        </div>
+                        <div class="payment-radio"></div>
+                        
+                        <div class="payment-form" id="bank-transfer-form">
+                            <div class="form-group">
+                                <label for="bank-name">Select Bank</label>
+                                <select id="bank-name" required>
+                                    <option value="">Choose your bank</option>
+                                    <option value="standard">Standard Bank Malawi</option>
+                                    <option value="nb">National Bank of Malawi</option>
+                                    <option value="fmb">First Merchant Bank</option>
+                                    <option value="nbs">NBS Bank</option>
+                                    <option value="cdh">CDH Investment Bank</option>
+                                    <option value="nico">NICO Bank</option>
+                                    <option value="opportunity">Opportunity Bank</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="account-number">Account Number</label>
+                                <input type="text" id="account-number" placeholder="Enter your account number" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="account-holder">Account Holder Name</label>
+                                    <input type="text" id="account-holder" placeholder="Full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="branch-code">Branch Code</label>
+                                    <input type="text" id="branch-code" placeholder="Branch code" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Credit/Debit Card -->
+                    <div class="payment-method" data-method="card">
+                        <div class="payment-method-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="payment-info">
+                                <h4>Credit/Debit Card</h4>
+                                <p>Visa, Mastercard accepted</p>
+                            </div>
+                        </div>
+                        <div class="payment-radio"></div>
+                        
+                        <div class="payment-form" id="card-form">
+                            <div class="form-group">
+                                <label for="card-number">Card Number</label>
+                                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiry-date">Expiry Date</label>
+                                    <input type="text" id="expiry-date" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" id="cvv" placeholder="123" maxlength="4" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="cardholder-name">Cardholder Name</label>
+                                <input type="text" id="cardholder-name" placeholder="Name as it appears on card" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cash Payment -->
+                    <div class="payment-method" data-method="cash">
+                        <div class="payment-method-header">
+                            <div class="payment-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="payment-info">
+                                <h4>Cash Payment</h4>
+                                <p>Pay at our office location</p>
+                            </div>
+                        </div>
+                        <div class="payment-radio"></div>
+                        
+                        <div class="payment-form" id="cash-form">
+                            <div class="form-group">
+                                <label for="pickup-location">Select Pickup Location</label>
+                                <select id="pickup-location" required>
+                                    <option value="">Choose location</option>
+                                    <option value="lilongwe">Lilongwe Office - Area 25</option>
+                                    <option value="zomba">Zomba Office - Mulunguzi</option>
+                                    <option value="blantyre">Blantyre Office - Coming Soon</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pickup-time">Preferred Pickup Time</label>
+                                <select id="pickup-time" required>
+                                    <option value="">Choose time</option>
+                                    <option value="morning">Morning (9:00 AM - 12:00 PM)</option>
+                                    <option value="afternoon">Afternoon (1:00 PM - 5:00 PM)</option>
+                                    <option value="evening">Evening (6:00 PM - 8:00 PM)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Information -->
+                    <div class="security-info">
+                        <h5><i class="fas fa-shield-alt"></i> Your Payment is Secure</h5>
+                        <div class="security-features">
+                            <div class="security-feature">
+                                <i class="fas fa-lock"></i>
+                                <span>256-bit SSL Encryption</span>
+                            </div>
+                            <div class="security-feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>PCI DSS Compliant</span>
+                            </div>
+                            <div class="security-feature">
+                                <i class="fas fa-user-shield"></i>
+                                <span>Privacy Protected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Button -->
+                    <button class="payment-button" id="proceedPayment" disabled>
+                        <i class="fas fa-lock"></i>
+                        Complete Payment - MK0
+                    </button>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary">
+                    <h3>Order Summary</h3>
+                    
+                    <div class="order-item">
+                        <div class="item-details">
+                            <h4>Premium Hip Hop Beat</h4>
+                            <p>by Urban Sounds • Standard License</p>
+                        </div>
+                        <div class="item-price">MK15,000</div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="item-details">
+                            <h4>Processing Fee</h4>
+                            <p>Payment processing</p>
+                        </div>
+                        <div class="item-price">MK500</div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="item-details">
+                            <h4>Total Amount</h4>
+                            <p>Including all fees</p>
+                        </div>
+                        <div class="item-price">MK15,500</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-content">
+            <div class="processing-spinner"></div>
+            <h3 style="color: #ffffff; margin-bottom: 1rem;">Processing Payment...</h3>
+            <p style="color: #cccccc;">Please wait while we process your payment securely.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="payment.js"></script>
+</body>
+</html>

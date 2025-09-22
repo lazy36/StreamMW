@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - StreamMW</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .success-page {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            min-height: 100vh;
+            padding-top: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .success-container {
+            max-width: 600px;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 2rem;
+            color: #ffffff;
+            animation: successPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .success-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4caf50;
+            margin-bottom: 1rem;
+        }
+        
+        .success-message {
+            color: #cccccc;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .transaction-details {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+        }
+        
+        .transaction-details h3 {
+            color: #ffffff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+        
+        .detail-label {
+            color: #cccccc;
+        }
+        
+        .detail-value {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        .download-section {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .download-title {
+            color: #00d4ff;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #0099cc, #007acc);
+            transform: translateY(-2px);
+        }
+        
+        .receipt-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .continue-shopping {
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            color: #ffffff;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        .continue-shopping:hover {
+            background: linear-gradient(135deg, #ff5252, #ff4444);
+            transform: translateY(-2px);
+        }
+        
+        .support-info {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .support-info h4 {
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .support-info p {
+            color: #cccccc;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .mobile-responsive {
+            padding: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .success-page { padding-top: 90px; }
+            .success-container { margin: 20px; padding: 2rem; }
+            .success-title { font-size: 2rem; }
+            .download-buttons { flex-direction: column; }
+            .receipt-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="professional-header">
+        <div class="header-top">
+            <div class="header-container">
+                <div class="header-logo">
+                    <i class="fas fa-music"></i>
+                    <span class="logo-text">StreamMW</span>
+                </div>
+                <nav class="header-menu">
+                    <ul class="header-nav-list">
+                        <li><a href="index.html" class="header-nav-link">Home</a></li>
+                        <li><a href="stream.html" class="header-nav-link">Stream</a></li>
+                        <li><a href="index.html#buy" class="header-nav-link">Buy</a></li>
+                        <li><a href="index.html#contact" class="header-nav-link">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="success-page">
+        <div class="success-container">
+            <!-- Success Icon -->
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <!-- Success Message -->
+            <h1 class="success-title">Payment Successful!</h1>
+            <p class="success-message">
+                Thank you for your purchase! Your payment has been processed successfully and your beat is now ready for download.
+            </p>
+            
+            <!-- Transaction Details -->
+            <div class="transaction-details">
+                <h3>Transaction Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value" id="transactionId">Loading...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method:</span>
+                    <span class="detail-value" id="paymentMethod">Loading...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Beat Purchased:</span>
+                    <span class="detail-value" id="beatName">Premium Hip Hop Beat</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">License Type:</span>
+                    <span class="detail-value" id="licenseType">Standard License</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value" id="transactionDate">Loading...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount Paid:</span>
+                    <span class="detail-value" id="amountPaid">MK15,500</span>
+                </div>
+            </div>
+            
+            <!-- Download Section -->
+            <div class="download-section">
+                <h3 class="download-title">Your Beat is Ready!</h3>
+                <p style="color: #cccccc; margin-bottom: 1.5rem;">
+                    Download your high-quality beat files and license agreement below:
+                </p>
+                
+                <div class="download-buttons">
+                    <a href="#" class="download-btn" id="downloadWav">
+                        <i class="fas fa-download"></i>
+                        Download WAV (High Quality)
+                    </a>
+                    <a href="#" class="download-btn" id="downloadMp3">
+                        <i class="fas fa-download"></i>
+                        Download MP3 (Standard)
+                    </a>
+                    <a href="#" class="download-btn" id="downloadLicense">
+                        <i class="fas fa-file-contract"></i>
+                        License Agreement
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Receipt Actions -->
+            <div class="receipt-actions">
+                <a href="#" class="action-btn" id="printReceipt">
+                    <i class="fas fa-print"></i>
+                    Print Receipt
+                </a>
+                <a href="#" class="action-btn" id="emailReceipt">
+                    <i class="fas fa-envelope"></i>
+                    Email Receipt
+                </a>
+                <a href="#" class="action-btn" id="downloadReceipt">
+                    <i class="fas fa-download"></i>
+                    Download PDF
+                </a>
+            </div>
+            
+            <!-- Continue Shopping -->
+            <a href="index.html#buy" class="continue-shopping">
+                <i class="fas fa-shopping-cart"></i>
+                Continue Shopping
+            </a>
+            
+            <!-- Support Information -->
+            <div class="support-info">
+                <h4>Need Help?</h4>
+                <p>
+                    If you have any questions about your purchase or need technical support, 
+                    please contact us at <strong>hadenjames51@gmail.com</strong> or call 
+                    <strong>+265-992-907-052</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Payment Success Page Logic
+        class PaymentSuccessHandler {
+            constructor() {
+                this.loadPaymentDetails();
+                this.setupDownloadLinks();
+                this.setupReceiptActions();
+            }
+            
+            loadPaymentDetails() {
+                // Get payment details from localStorage
+                const paymentResult = localStorage.getItem('paymentResult');
+                
+                if (paymentResult) {
+                    const details = JSON.parse(paymentResult);
+                    this.populateTransactionDetails(details);
+                } else {
+                    // Fallback for demo
+                    this.populateDefaultDetails();
+                }
+            }
+            
+            populateTransactionDetails(details) {
+                document.getElementById('transactionId').textContent = details.transactionId || 'TXN123456789';
+                document.getElementById('paymentMethod').textContent = this.getMethodDisplayName(details.method, details.provider);
+                document.getElementById('transactionDate').textContent = this.formatDate(new Date());
+                document.getElementById('amountPaid').textContent = `MK${details.amount.toLocaleString()}`;
+            }
+            
+            populateDefaultDetails() {
+                document.getElementById('transactionId').textContent = 'DEMO' + Date.now().toString().slice(-6);
+                document.getElementById('paymentMethod').textContent = 'Demo Payment';
+                document.getElementById('transactionDate').textContent = this.formatDate(new Date());
+                document.getElementById('amountPaid').textContent = 'MK15,500';
+            }
+            
+            getMethodDisplayName(method, provider) {
+                const methodNames = {
+                    'mobile-money': provider === 'mpamba' ? 'TNM Mpamba' : 'Airtel Money',
+                    'bank-transfer': 'Bank Transfer',
+                    'card': 'Credit/Debit Card',
+                    'cash': 'Cash Payment'
+                };
+                
+                return methodNames[method] || 'Payment Method';
+            }
+            
+            formatDate(date) {
+                const options = {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'Africa/Blantyre'
+                };
+                
+                return date.toLocaleDateString('en-MW', options);
+            }
+            
+            setupDownloadLinks() {
+                const downloads = {
+                    downloadWav: this.generateDownloadUrl('wav'),
+                    downloadMp3: this.generateDownloadUrl('mp3'),
+                    downloadLicense: this.generateDownloadUrl('license')
+                };
+                
+                Object.entries(downloads).forEach(([id, url]) => {
+                    const link = document.getElementById(id);
+                    link.href = url;
+                    link.addEventListener('click', (e) => {
+                        this.trackDownload(id);
+                        this.showDownloadNotification(id);
+                    });
+                });
+            }
+            
+            generateDownloadUrl(type) {
+                // In a real implementation, these would be actual file URLs
+                const baseUrl = 'https://downloads.streammw.com/';
+                const transactionId = document.getElementById('transactionId').textContent;
+                
+                const urls = {
+                    wav: `${baseUrl}beats/${transactionId}/premium_hip_hop_beat.wav`,
+                    mp3: `${baseUrl}beats/${transactionId}/premium_hip_hop_beat.mp3`,
+                    license: `${baseUrl}licenses/${transactionId}/license_agreement.pdf`
+                };
+                
+                return urls[type] || '#';
+            }
+            
+            setupReceiptActions() {
+                // Print receipt
+                document.getElementById('printReceipt').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.printReceipt();
+                });
+                
+                // Email receipt
+                document.getElementById('emailReceipt').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.emailReceipt();
+                });
+                
+                // Download PDF receipt
+                document.getElementById('downloadReceipt').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.downloadPDFReceipt();
+                });
+            }
+            
+            printReceipt() {
+                // Create printable version
+                const printWindow = window.open('', '_blank');
+                const printContent = this.generateReceiptHTML();
+                
+                printWindow.document.write(printContent);
+                printWindow.document.close();
+                printWindow.print();
+                
+                this.showNotification('Receipt sent to printer', 'success');
+            }
+            
+            emailReceipt() {
+                const email = prompt('Enter your email address for the receipt:');
+                if (email && this.validateEmail(email)) {
+                    // Simulate email sending
+                    this.showNotification(`Receipt sent to ${email}`, 'success');
+                } else if (email) {
+                    this.showNotification('Please enter a valid email address', 'error');
+                }
+            }
+            
+            downloadPDFReceipt() {
+                // Simulate PDF generation and download
+                this.showNotification('Generating PDF receipt...', 'success');
+                
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    link.href = this.generateDownloadUrl('receipt');
+                    link.download = `StreamMW_Receipt_${document.getElementById('transactionId').textContent}.pdf`;
+                    link.click();
+                    
+                    this.showNotification('PDF receipt downloaded', 'success');
+                }, 2000);
+            }
+            
+            generateReceiptHTML() {
+                const transactionId = document.getElementById('transactionId').textContent;
+                const paymentMethod = document.getElementById('paymentMethod').textContent;
+                const transactionDate = document.getElementById('transactionDate').textContent;
+                const amountPaid = document.getElementById('amountPaid').textContent;
+                
+                return `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>StreamMW Receipt - ${transactionId}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+                            .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px; }
+                            .detail { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+                            .total { font-weight: bold; font-size: 1.2em; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>StreamMW</h1>
+                            <h2>Payment Receipt</h2>
+                        </div>
+                        <div class="detail"><span>Transaction ID:</span><span>${transactionId}</span></div>
+                        <div class="detail"><span>Payment Method:</span><span>${paymentMethod}</span></div>
+                        <div class="detail"><span>Beat:</span><span>Premium Hip Hop Beat</span></div>
+                        <div class="detail"><span>License:</span><span>Standard License</span></div>
+                        <div class="detail"><span>Date:</span><span>${transactionDate}</span></div>
+                        <div class="detail total"><span>Total Paid:</span><span>${amountPaid}</span></div>
+                        <br>
+                        <p><strong>Thank you for your purchase!</strong></p>
+                        <p>For support: hadenjames51@gmail.com | +265-992-907-052</p>
+                    </body>
+                    </html>
+                `;
+            }
+            
+            trackDownload(downloadType) {
+                // Track download analytics
+                console.log(`Download tracked: ${downloadType}`);
+                
+                // In a real implementation, you'd send this to your analytics service
+                // analytics.track('file_download', { type: downloadType, transaction_id: transactionId });
+            }
+            
+            showDownloadNotification(downloadType) {
+                const messages = {
+                    downloadWav: 'WAV file download started',
+                    downloadMp3: 'MP3 file download started',
+                    downloadLicense: 'License agreement download started'
+                };
+                
+                this.showNotification(messages[downloadType] || 'Download started', 'success');
+            }
+            
+            validateEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `success-notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? '#4caf50' : '#ff6b6b'};
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    z-index: 10000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    transform: translateX(400px);
+                    transition: transform 0.3s ease;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(400px)';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 4000);
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            new PaymentSuccessHandler();
+            
+            // Clear payment data after use (optional)
+            setTimeout(() => {
+                localStorage.removeItem('paymentResult');
+            }, 300000); // Clear after 5 minutes
+        });
+    </script>
+</body>
+</html>
